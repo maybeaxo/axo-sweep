@@ -6,7 +6,9 @@ let package = Package(
     platforms: [.macOS(.v13)],
     targets: [
         .target(name: "SweepCore"),
-        .executableTarget(name: "Sweep", dependencies: ["SweepCore"]),
+        .target(name: "SweepUI", dependencies: ["SweepCore"]),
+        .executableTarget(name: "Sweep", dependencies: ["SweepUI"]),
+        .executableTarget(name: "RenderDemo", dependencies: ["SweepUI"]),
         .testTarget(name: "SweepCoreTests", dependencies: ["SweepCore"])
     ]
 )

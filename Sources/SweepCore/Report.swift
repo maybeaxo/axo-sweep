@@ -42,3 +42,15 @@ public struct Report: Sendable {
         return report
     }()
 }
+
+extension Report {
+    public func filtered(category: Category?, query: String) -> Report {
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        var subset = self
+        subset.items = items.filter { item in
+            (category == nil || item.category == category) &&
+                (term.isEmpty || item.name.localizedCaseInsensitiveContains(term))
+        }
+        return subset
+    }
+}

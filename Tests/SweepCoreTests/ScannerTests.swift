@@ -95,3 +95,25 @@ private func put(_ path: String, _ root: URL, bytes: Int = 17) throws {
     #expect(Pressure(raw: 4) == .critical)
     #expect(Pressure(raw: 17) == .unknown)
 }
+
+@Test func filteredReviewRecalculatesSize() {
+    let report = Report.demo
+    let filtered = report.filtered(category: .python, query: "  NUMpy ")
+    #expect(filtered.items.map(\.name) == ["numpy-2.2-cp312-cp312-macosx_arm64.whl"])
+    #expect(filtered.total == 15_997_952)
+    #expect(report.filtered(category: .brew, query: "numpy").items.isEmpty)
+    #expect(report.filtered(category: nil, query: "   ").total == report.total)
+    #expect(report.filtered(category: .go, query: "").items.count == 2)
+}
+
+@Test func excludesUnexpectedBucketNamesAndIncompleteFiles() throws {
+    try fixture { root in
+        try put("Library/Caches/go-build/ab/" + digest + "-d", root)
+        try put("Library/Caches/go-build/aaa/" + digest + "-d", root)
+        try put(brew + digest + "--unfinished.zip", root, bytes: 0)
+        try put(brew + digest + "--misleading\u{202e}.zip", root)
+        try put(wheel + "unrecognized.whl", root)
+        try put("Library/Caches/pip/wheels/aa/notes/project-0.1-py3-none-any.whl", root)
+        #expect(CacheScanner(home: root).scan().items.isEmpty)
+    }
+}
